@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeSpace — Stop Bullying</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* VARIABEL WARNA */
+        :root {
+            --pri: #3A72E8;
+            --pri-l: #E1EDFF;
+            --acc: #FF6B4A;
+            --acc-l: #FFE8E3;
+            --bg: #F0F7FF;
+            --card: #FFFFFF;
+            --txt: #152850;
+            --muted: #5A7A9A;
+            --bdr: #D0DEEF;
+        }
+
+        .dark {
+            --pri: #5A92F5;
+            --pri-l: #1A2332;
+            --acc: #FF8A73;
+            --acc-l: #3A1A1A;
+            --bg: #0D1321;
+            --card: #1A2332;
+            --txt: #E1EDFF;
+            --muted: #8AABCA;
+            --bdr: #2A3A50;
+        }
+
+        /* RESET & BASE */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg);
+            color: var(--txt);
+            transition: background .35s, color .35s;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* BLOB ANIMATIONS */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(110px);
+            opacity: .16;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .dark .blob {
+            opacity: .07;
+        }
+
+        .b1 {
+            width: 520px;
+            height: 520px;
+            background: #3A72E8;
+            top: -140px;
+            right: -100px;
+            animation: bf1 26s ease-in-out infinite;
+        }
+
+        .b2 {
+            width: 420px;
+            height: 420px;
+            background: #FF6B4A;
+            bottom: -100px;
+            left: -80px;
+            animation: bf2 30s ease-in-out infinite;
+        }
+
+        .b3 {
+            width: 320px;
+            height: 320px;
+            background: #2DD4A8;
+            top: 50%;
+            left: 50%;
+            animation: bf3 22s ease-in-out infinite;
+        }
+
+        @keyframes bf1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(-50px, 70px) scale(1.1); }
+            66% { transform: translate(40px, -50px) scale(.9); }
+        }
+
+        @keyframes bf2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(60px, -40px) scale(1.06); }
+            66% { transform: translate(-40px, 60px) scale(.94); }
+        }
+
+        @keyframes bf3 {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.18); }
+        }
+
+        /* PAGE TRANSITIONS */
+        .page {
+            display: none;
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity .38s ease, transform .38s ease;
+        }
+
+        .page.on {
+            display: block;
+        }
+
+        .page.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* NAVIGATION */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 60;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            background: rgba(255, 255, 255, .86);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--bdr);
+            transition: background .35s, border .35s;
+        }
+
+        .dark .nav {
+            background: rgba(13, 19, 33, .9);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .logo-ic {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--pri);
+            color: #fff;
+            font-size: 15px;
+        }
+
+        .logo-tx {
+            font-weight: 900;
+            font-size: 18px;
+            color: var(--txt);
+            letter-spacing: -.5px;
+        }
+
+        .nlinks {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .nl {
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13.5px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .22s;
+            border: none;
+            background: none;
+            font-family: inherit;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .nl:hover,
+        .nl.act {
+            color: var(--pri);
+            background: var(--pri-l);
+        }
+
+        /* NOTIFICATION BADGE */
+        .notif-dot {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 9px;
+            background: #EF4444;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            animation: popIn .3s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .nact {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ib {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            color: var(--muted);
+            cursor: pointer;
+            background: transparent;
+            transition: all .2s;
+        }
+
+        .ib:hover {
+            color: var(--pri);
+            background: var(--pri-l);
+        }
+
+        /* FOCUS VISIBLE FOR ACCESSIBILITY */
+        button:focus-visible,
+        .fi:focus-visible {
+            outline: 2px solid var(--pri);
+            outline-offset: 2px;
+        }
+
+        /* MOBILE MENU */
+        .moverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .45);
+            z-index: 5998;
+            display: none;
+        }
+
+        .moverlay.open {
+            display: block;
+        }
+
+        .mmenu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--card);
+            z-index: 5999;
+            transform: translateX(-100%);
+            transition: transform .32s ease;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .mmenu.open {
+            transform: translateX(0);
+        }
+
+        .mnl {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--txt);
+            cursor: pointer;
+            transition: all .2s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+            position: relative;
+        }
+
+        .mnl:hover,
+        .mnl.act {
+            background: var(--pri-l);
+            color: var(--pri);
+        }
+
+        .mnl-icon {
+            width: 24px;
+            flex-shrink: 0;
+            text-align: center;
+            margin-right: 4px;
+        }
+
+        /* TOAST NOTIFICATIONS */
+        #toasts {
+            position: fixed;
+            top: 78px;
+            right: 16px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            padding: 13px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 13.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: tIn .4s ease forwards;
+            max-width: 350px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, .12);
+        }
+
+        .toast.out {
+            animation: tOut .3s ease forwards;
+        }
+
+        .t-suc {
+            background: #D1FAE5;
+            color: #065F46;
+            border-left: 4px solid #10B981;
+        }
+
+        .t-err {
+            background: #FEE2E2;
+            color: #991B1B;
+            border-left: 4px solid #EF4444;
+        }
+
+        .t-inf {
+            background: #E1EDFF;
+            color: #1E40AF;
+            border-left: 4px solid #3A72E8;
+        }
+
+        .t-mot {
+            background: #FEF3C7;
+            color: #92400E;
+            border-left: 4px solid #F59E0B;
+        }
+
+        @keyframes tIn {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes tOut {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(50px); }
+        }
+
+        /* CARDS */
+        .crd {
+            background: var(--card);
+            border: 1px solid var(--bdr);
+            border-radius: 16px;
+            transition: transform .28s, box-shadow .28s, background .35s, border .35s;
+        }
+
+        .crd:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 36px rgba(58, 114, 232, .09);
+        }
+
+        .crd-nh:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* FORM ELEMENTS */
+        .fi {
+            width: 100%;
+            padding: 11px 15px;
+            border: 2px solid var(--bdr);
+            border-radius: 10px;
+            background: var(--card);
+            color: var(--txt);
+            font-family: 'Nunito', sans-serif;
+            font-size: 14px;
+            transition: border .25s, box-shadow .25s;
+            outline: none;
+        }
+
+        .fi:focus {
+            border-color: var(--pri);
+            box-shadow: 0 0 0 3px rgba(58, 114, 232, .13);
+        }
+
+        .fi::placeholder {
+            color: var(--muted);
+            opacity: .55;
+        }
+
+        .fl {
+            display: block;
+            font-weight: 700;
+            font-size: 12.5px;
+            margin-bottom: 5px;
+            color: var(--txt);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        /* BUTTONS */
+        .bp {
+            background: var(--pri);
+            color: #fff;
+            padding: 11px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14.5px;
+            border: none;
+            cursor: pointer;
+            transition: all .22s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .bp:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 18px rgba(58, 114, 232, .28);
+        }
+
+        .ba {
+            background: var(--acc);
+            color: #fff;
+            padding: 11px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14.5px;
+            border: none;
+            cursor: pointer;
+            transition: all .22s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .ba:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 18px rgba(255, 107, 74, .28);
+        }
+
+        .bo {
+            background: transparent;
+            color: var(--pri);
+            padding: 11px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14.5px;
+            border: 2px solid var(--pri);
+            cursor: pointer;
+            transition: all .22s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .bo:hover {
+            background: var(--pri);
+            color: #fff;
+        }
+
+        /* BADGES */
+        .bdg {
+            padding: 3px 11px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .bdg-verbal { background: #DBEAFE; color: #1E40AF; }
+        .bdg-fisik { background: #FEE2E2; color: #991B1B; }
+        .bdg-cyber { background: #EDE9FE; color: #5B21B6; }
+        .bdg-sosial { background: #D1FAE5; color: #065F46; }
+
+        .bdg-diproses { background: #FEF3C7; color: #92400E; }
+        .bdg-ditindak { background: #DBEAFE; color: #1E40AF; }
+        .bdg-selesai { background: #D1FAE5; color: #065F46; }
+
+        .dark .bdg-verbal { background: #1E3A5F; color: #93C5FD; }
+        .dark .bdg-fisik { background: #3B1A1A; color: #FCA5A5; }
+        .dark .bdg-cyber { background: #2E1A5E; color: #C4B5FD; }
+        .dark .bdg-sosial { background: #1A3A2A; color: #6EE7B7; }
+
+        .dark .bdg-diproses { background: #3B2E10; color: #FCD34D; }
+        .dark .bdg-ditindak { background: #1E3A5F; color: #93C5FD; }
+        .dark .bdg-selesai { background: #1A3A2A; color: #6EE7B7; }
+
+        /* TOGGLE */
+        .tgl {
+            position: relative;
+            width: 46px;
+            height: 25px;
+            border-radius: 13px;
+            background: var(--bdr);
+            cursor: pointer;
+            transition: background .28s;
+            flex-shrink: 0;
+        }
+
+        .tgl.on {
+            background: var(--pri);
+        }
+
+        .tgl::after {
+            content: '';
+            position: absolute;
+            width: 21px;
+            height: 21px;
+            border-radius: 50%;
+            background: #fff;
+            top: 2px;
+            left: 2px;
+            transition: transform .28s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, .14);
+        }
+
+        .tgl.on::after {
+            transform: translateX(21px);
+        }
+
+        /* QUIZ OPTIONS */
+        .qopt {
+            padding: 13px 16px;
+            border: 2px solid var(--bdr);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all .22s;
+            font-weight: 600;
+            font-family: 'Nunito', sans-serif;
+            background: var(--card);
+            color: var(--txt);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .qopt:hover {
+            border-color: var(--pri);
+            background: var(--pri-l);
+        }
+
+        .qopt.sel {
+            border-color: var(--pri);
+            background: var(--pri-l);
+            color: var(--pri);
+        }
+
+        /* MODAL */
+        .modov {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .48);
+            backdrop-filter: blur(4px);
+            z-index: 5000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modov.open {
+            display: flex;
+        }
+
+        .modcon {
+            background: var(--card);
+            border-radius: 20px;
+            max-width: 880px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 28px 30px;
+            animation: mIn .32s ease;
+        }
+
+        @keyframes mIn {
+            from { opacity: 0; transform: scale(.93) translateY(18px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* FILE UPLOAD */
+        .fupl {
+            border: 2px dashed var(--bdr);
+            border-radius: 12px;
+            padding: 22px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .25s;
+        }
+
+        .fupl:hover {
+            border-color: var(--pri);
+            background: var(--pri-l);
+        }
+
+        /* PROGRESS BAR */
+        .pbar {
+            height: 7px;
+            border-radius: 4px;
+            background: var(--bdr);
+            overflow: hidden;
+        }
+
+        .pfill {
+            height: 100%;
+            border-radius: 4px;
+            background: var(--pri);
+            transition: width .45s ease;
+        }
+
+        /* ICON SQUARE */
+        .sic {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        /* FAB SOS */
+        .fab {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            height: 60px;
+            padding: 0 20px;
+            border-radius: 30px;
+            background: var(--acc);
+            color: #fff;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 0 6px 24px rgba(255, 107, 74, .35);
+            z-index: 55;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all .25s;
+            animation: fabPulse 2.5s infinite;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            overflow: hidden;
+        }
+
+        .fab span {
+            display: none;
+            white-space: nowrap;
+        }
+
+        .fab:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(255, 107, 74, .45);
+            padding: 0 24px;
+        }
+
+        .fab:hover span {
+            display: inline-block;
+        }
+
+        @keyframes fabPulse {
+            0%, 100% { box-shadow: 0 6px 24px rgba(255, 107, 74, .35); }
+            50% { box-shadow: 0 6px 24px rgba(255, 107, 74, .6); }
+        }
+
+        /* CONFETTI */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 9998;
+            animation: confettiFall 2.5s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bdr);
+            border-radius: 3px;
+        }
+
+        /* ILLUSTRATION & SLIDES IN MODAL */
+        .edu-detail-layout {
+            display: flex;
+            gap: 28px;
+            align-items: flex-start;
+        }
+
+        .edu-detail-img {
+            flex-shrink: 0;
+            width: 280px;
+            height: 280px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--pri-l);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bdr);
+        }
+
+        .edu-detail-img svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .edu-detail-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .edu-slide {
+            display: none;
+            animation: slideFadeIn .4s ease forwards;
+        }
+
+        .edu-slide.act {
+            display: block;
+        }
+
+        @keyframes slideFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .edu-slide-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--bdr);
+        }
+
+        .slide-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--bdr);
+            cursor: pointer;
+            transition: all .25s;
+        }
+
+        .slide-dot.act {
+            background: var(--pri);
+            width: 28px;
+            border-radius: 5px;
+        }
+
+        /* LOGIN CARD */
+        .login-lock {
+            font-size: 48px;
+            color: var(--pri);
+            margin-bottom: 16px;
+        }
+
+        /* DASHBOARD ACTIVITY */
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--bdr);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .activity-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* RESPONSIVE MODAL DETAIL */
+        @media (max-width: 768px) {
+            .edu-detail-layout {
+                flex-direction: column;
+            }
+            .edu-detail-img {
+                width: 100%;
+                height: 220px;
+            }
+        }
+
+        /* RESPONSIVE GLOBAL */
+        @media (max-width: 768px) {
+            .nlinks {
+                display: none !important;
+            }
+            .mob-show {
+                display: flex !important;
+            }
+            .htitle {
+                font-size: 2.1rem !important;
+            }
+            .fab {
+                bottom: 20px;
+                right: 20px;
+                height: 54px;
+                width: 54px;
+                font-size: 22px;
+                padding: 0;
+                border-radius: 50%;
+            }
+            .fab:hover {
+                transform: scale(1.05);
+                padding: 0;
+            }
+            .fab:hover span {
+                display: none;
+            }
+            
+            /* Perbaikan Chart Mobile */
+            .dash-charts-grid {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .nlinks {
+                display: flex !important;
+            }
+            .mob-show {
+                display: none !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div id="toasts"></div>
+
+    <!-- FAB SOS -->
+    <button class="fab" onclick="go('report')" aria-label="Laporkan darurat">
+        <i class="fa-solid fa-plus"></i> <span>Lapor Darurat</span>
+    </button>
+
+    <!-- NAV -->
+    <nav class="nav" role="navigation" aria-label="Navigasi utama">
+        <div class="logo" onclick="go('home')" tabindex="0" role="button">
+            <div class="logo-ic"><i class="fa-solid fa-shield-heart"></i></div>
+            <span class="logo-tx">SafeSpace</span>
+        </div>
+        
+        <div class="nlinks">
+            <button class="nl act" data-p="home" onclick="go('home')"><i class="fa-solid fa-house"></i> Beranda</button>
+            <button class="nl" data-p="report" onclick="go('report')"><i class="fa-solid fa-flag"></i> Lapor</button>
+            <button class="nl" data-p="dashboard" onclick="go('dashboard')"><i class="fa-solid fa-chart-pie"></i> Dashboard</button>
+            <button class="nl" data-p="education" onclick="go('education')"><i class="fa-solid fa-book-open"></i> Edukasi</button>
+            <button class="nl" data-p="quiz" onclick="go('quiz')"><i class="fa-solid fa-brain"></i> Quiz</button>
+            <button class="nl" data-p="history" onclick="go('history')"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat <span class="notif-dot" id="navBadge">0</span></button>
+        </div>
+        
+        <div class="nact">
+            <button class="ib" id="dmBtn" onclick="toggleDM()" aria-label="Ganti mode gelap"><i class="fa-solid fa-moon"></i></button>
+            <button class="ib mob-show" onclick="toggleMob()" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
+        </div>
+    </nav>
+
+    <!-- MOBILE MENU -->
+    <div class="moverlay" id="movl" onclick="toggleMob()"></div>
+    <div class="mmenu" id="mmenu">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px">
+            <div class="logo">
+                <div class="logo-ic"><i class="fa-solid fa-shield-heart"></i></div>
+                <span class="logo-tx">SafeSpace</span>
+            </div>
+            <button class="ib" onclick="toggleMob()" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:2px">
+            <button class="mnl act" data-p="home" onclick="go('home');toggleMob()"><i class="fa-solid fa-house mnl-icon"></i> Beranda</button>
+            <button class="mnl" data-p="report" onclick="go('report');toggleMob()"><i class="fa-solid fa-flag mnl-icon"></i> Lapor</button>
+            <button class="mnl" data-p="dashboard" onclick="go('dashboard');toggleMob()"><i class="fa-solid fa-chart-pie mnl-icon"></i> Dashboard</button>
+            <button class="mnl" data-p="education" onclick="go('education');toggleMob()"><i class="fa-solid fa-book-open mnl-icon"></i> Edukasi</button>
+            <button class="mnl" data-p="quiz" onclick="go('quiz');toggleMob()"><i class="fa-solid fa-brain mnl-icon"></i> Quiz</button>
+            <button class="mnl" data-p="history" onclick="go('history');toggleMob()"><i class="fa-solid fa-clock-rotate-left mnl-icon"></i> Riwayat <span class="notif-dot" id="mobBadge">0</span></button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main style="padding-top:80px; padding-bottom:48px; position:relative; z-index:10">
+        
+        <!-- HOME -->
+        <section id="pg-home" class="page on show" style="max-width:1120px; margin:0 auto; padding:0 16px">
+            <div style="text-align:center; padding:40px 0 72px">
+                <div style="display:inline-flex; align-items:center; gap:8px; padding:8px 18px; border-radius:9999px; font-size:13.5px; font-weight:700; margin-bottom:22px; background:var(--pri-l); color:var(--pri)">
+                    <i class="fa-solid fa-shield-heart"></i> Stop Bullying, Mulai dari Kamu
+                </div>
+                <h1 class="htitle" style="font-weight:900; font-size:3.4rem; line-height:1.08; margin-bottom:22px; color:var(--txt)">
+                    Berani Bicara,<br><span style="color:var(--pri)">Berhenti Bullying</span>
+                </h1>
+                <p style="font-size:17px; max-width:600px; margin:0 auto 36px; color:var(--muted); line-height:1.7">
+                    SafeSpace adalah ruang aman untuk melaporkan bullying secara anonim, belajar tentang dampaknya, dan berjuang menciptakan lingkungan sekolah yang lebih baik.
+                </p>
+                <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px">
+                    <button class="ba" onclick="go('report')"><i class="fa-solid fa-flag"></i> Laporkan Sekarang</button>
+                    <button class="bo" onclick="go('education')"><i class="fa-solid fa-book-open"></i> Pelajari Selengkapnya</button>
+                </div>
+            </div>
+
+            <div class="crd crd-nh" style="padding:22px 28px; text-align:center; max-width:680px; margin:0 auto 56px; border-left:4px solid var(--acc)">
+                <i class="fa-solid fa-quote-left" style="font-size:22px; color:var(--acc); margin-bottom:10px; display:block"></i>
+                <p id="quoteTx" style="font-size:17px; font-weight:600; font-style:italic; color:var(--txt); line-height:1.6"></p>
+                <p style="margin-top:10px; font-size:12.5px; font-weight:700; color:var(--muted)">— SafeSpace</p>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; margin-bottom:56px">
+                <div class="crd" style="padding:22px; text-align:center; cursor:pointer" onclick="go('report')">
+                    <div class="sic" style="margin:0 auto 14px; background:var(--acc-l); color:var(--acc)"><i class="fa-solid fa-flag"></i></div>
+                    <h3 style="font-weight:700; font-size:16px; margin-bottom:6px; color:var(--txt)">Laporan Anonim</h3>
+                    <p style="font-size:13px; color:var(--muted)">Laporkan kejadian bullying tanpa takut identitasmu terbongkar.</p>
+                </div>
+                <div class="crd" style="padding:22px; text-align:center; cursor:pointer" onclick="go('dashboard')">
+                    <div class="sic" style="margin:0 auto 14px; background:var(--pri-l); color:var(--pri)"><i class="fa-solid fa-chart-pie"></i></div>
+                    <h3 style="font-weight:700; font-size:16px; margin-bottom:6px; color:var(--txt)">Statistik Realtime</h3>
+                    <p style="font-size:13px; color:var(--muted)">Pantau data dan tren bullying di lingkungan sekolahmu.</p>
+                </div>
+                <div class="crd" style="padding:22px; text-align:center; cursor:pointer" onclick="go('education')">
+                    <div class="sic" style="margin:0 auto 14px; background:#D1FAE5; color:#059669"><i class="fa-solid fa-book-open"></i></div>
+                    <h3 style="font-weight:700; font-size:16px; margin-bottom:6px; color:var(--txt)">Edukasi Lengkap</h3>
+                    <p style="font-size:13px; color:var(--muted)">Pelajari apa itu bullying, dampaknya, dan cara mengatasinya.</p>
+                </div>
+                <div class="crd" style="padding:22px; text-align:center; cursor:pointer" onclick="go('quiz')">
+                    <div class="sic" style="margin:0 auto 14px; background:#EDE9FE; color:#7C3AED"><i class="fa-solid fa-brain"></i></div>
+                    <h3 style="font-weight:700; font-size:16px; margin-bottom:6px; color:var(--txt)">Quiz Interaktif</h3>
+                    <p style="font-size:13px; color:var(--muted)">Uji pemahamanmu tentang bullying dan cara pencegahannya.</p>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:14px; margin-bottom:32px">
+                <div class="crd crd-nh" style="padding:18px; text-align:center">
+                    <p style="font-size:26px; font-weight:900; color:var(--pri)" id="h-total">0</p>
+                    <p style="font-size:10.5px; font-weight:700; margin-top:3px; color:var(--muted)">Total Laporan</p>
+                </div>
+                <div class="crd crd-nh" style="padding:18px; text-align:center">
+                    <p style="font-size:26px; font-weight:900; color:var(--acc)" id="h-verbal">0</p>
+                    <p style="font-size:10.5px; font-weight:700; margin-top:3px; color:var(--muted)">Bullying Verbal</p>
+                </div>
+                <div class="crd crd-nh" style="padding:18px; text-align:center">
+                    <p style="font-size:26px; font-weight:900; color:#7C3AED" id="h-cyber">0</p>
+                    <p style="font-size:10.5px; font-weight:700; margin-top:3px; color:var(--muted)">Cyber Bullying</p>
+                </div>
+                <div class="crd crd-nh" style="padding:18px; text-align:center">
+                    <p style="font-size:26px; font-weight:900; color:#059669" id="h-resolved">0</p>
+                    <p style="font-size:10.5px; font-weight:700; margin-top:3px; color:var(--muted)">Ditindaklanjuti</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- REPORT -->
+        <section id="pg-report" class="page" style="max-width:600px; margin:0 auto; padding:0 16px">
+            <div style="text-align:center; margin-bottom:28px">
+                <h2 style="font-weight:900; font-size:1.9rem; margin-bottom:10px; color:var(--txt)">Laporkan Bullying</h2>
+                <p style="color:var(--muted); font-size:14.5px">Isi form berikut untuk melaporkan kejadian bullying. Identitasmu akan dijaga kerahasiaannya.</p>
+            </div>
+            <div class="crd crd-nh" style="padding:22px 26px">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; padding:14px; border-radius:12px; background:var(--pri-l)">
+                    <div>
+                        <p style="font-weight:700; font-size:13.5px; color:var(--txt)">Mode Anonim Penuh</p>
+                        <p style="font-size:11.5px; color:var(--muted)">Nama pelapor tidak akan dicatat</p>
+                    </div>
+                    <div class="tgl on" id="anonTgl" onclick="toggleAnon()" role="switch" aria-checked="true" tabindex="0"></div>
+                </div>
+                <form id="rptForm" onsubmit="submitRpt(event)">
+                    <div style="margin-bottom:18px" id="namaF">
+                        <label class="fl">Nama Pelapor (Opsional)</label>
+                        <input type="text" id="rName" class="fi" placeholder="Tulis namamu atau biarkan kosong">
+                    </div>
+                    <div style="margin-bottom:18px">
+                        <label class="fl">Jenis Bullying <span style="color:var(--acc)">*</span></label>
+                        <select id="rType" class="fi" required>
+                            <option value="">-- Pilih Jenis --</option>
+                            <option value="Verbal">Verbal</option>
+                            <option value="Fisik">Fisik</option>
+                            <option value="Cyber">Cyber Bullying</option>
+                            <option value="Sosial">Sosial</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom:18px">
+                        <label class="fl">Lokasi Kejadian <span style="color:var(--acc)">*</span></label>
+                        <input type="text" id="rLoc" class="fi" placeholder="Contoh: Koridor lantai 2, Kantin" required>
+                    </div>
+                    <div style="margin-bottom:18px">
+                        <label class="fl">Waktu Kejadian <span style="color:var(--acc)">*</span></label>
+                        <input type="datetime-local" id="rTime" class="fi" required>
+                    </div>
+                    <div style="margin-bottom:18px">
+                        <label class="fl">Deskripsi Laporan <span style="color:var(--acc)">*</span></label>
+                        <textarea id="rDesc" class="fi" rows="5" placeholder="Ceritakan apa yang terjadi secara detail..." required></textarea>
+                    </div>
+                    <div style="margin-bottom:22px">
+                        <label class="fl">Upload Bukti (Opsional)</label>
+                        <div class="fupl" onclick="document.getElementById('rFile').click()">
+                            <i class="fa-solid fa-cloud-arrow-up" style="font-size:26px; color:var(--muted); margin-bottom:6px; display:block"></i>
+                            <p style="font-weight:700; font-size:13.5px; color:var(--muted)">Klik untuk upload bukti</p>
+                            <p style="font-size:11.5px; margin-top:3px; color:var(--muted)">Gambar, maks 500KB</p>
+                            <input type="file" id="rFile" accept="image/*" style="display:none" onchange="handleFile(this)">
+                        </div>
+                        <div id="fPrev" style="margin-top:10px; display:none">
+                            <div style="display:flex; align-items:center; gap:10px; padding:10px; border-radius:10px; background:var(--pri-l)">
+                                <i class="fa-solid fa-image" style="color:var(--pri)"></i>
+                                <span id="fName" style="font-size:12.5px; font-weight:600; flex:1; color:var(--txt)"></span>
+                                <button type="button" onclick="rmFile()" style="font-size:12px; font-weight:700; color:var(--acc); background:none; border:none; cursor:pointer"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="bp" style="width:100%; justify-content:center; font-size:15px"><i class="fa-solid fa-paper-plane"></i> Kirim Laporan</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- DASHBOARD -->
+        <section id="pg-dashboard" class="page" style="max-width:1120px; margin:0 auto; padding:0 16px">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:28px">
+                <div>
+                    <h2 style="font-weight:900; font-size:1.9rem; margin-bottom:4px; color:var(--txt)">Dashboard Statistik</h2>
+                    <p style="color:var(--muted); font-size:14.5px">Pantau data dan tren laporan bullying di lingkungan sekolah.</p>
+                </div>
+                <button class="bp" style="padding:9px 16px; font-size:13px" onclick="shareDash()"><i class="fa-solid fa-share-nodes"></i> Bagikan Statistik</button>
+            </div>
+            
+            <!-- STATS CARDS -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin-bottom:28px">
+                <div class="crd crd-nh" style="padding:16px; display:flex; align-items:center; gap:12px">
+                    <div class="sic" style="background:var(--pri-l); color:var(--pri)"><i class="fa-solid fa-file-lines"></i></div>
+                    <div><p style="font-size:20px; font-weight:900; color:var(--txt)" id="d-total">0</p><p style="font-size:10px; font-weight:700; color:var(--muted)">Total Laporan</p></div>
+                </div>
+                <div class="crd crd-nh" style="padding:16px; display:flex; align-items:center; gap:12px">
+                    <div class="sic" style="background:#FEE2E2; color:#EF4444"><i class="fa-solid fa-hand-fist"></i></div>
+                    <div><p style="font-size:20px; font-weight:900; color:var(--txt)" id="d-fisik">0</p><p style="font-size:10px; font-weight:700; color:var(--muted)">Fisik</p></div>
+                </div>
+                <div class="crd crd-nh" style="padding:16px; display:flex; align-items:center; gap:12px">
+                    <div class="sic" style="background:var(--acc-l); color:var(--acc)"><i class="fa-solid fa-comment-dots"></i></div>
+                    <div><p style="font-size:20px; font-weight:900; color:var(--txt)" id="d-verbal">0</p><p style="font-size:10px; font-weight:700; color:var(--muted)">Verbal</p></div>
+                </div>
+                <div class="crd crd-nh" style="padding:16px; display:flex; align-items:center; gap:12px">
+                    <div class="sic" style="background:#D1FAE5; color:#059669"><i class="fa-solid fa-check-double"></i></div>
+                    <div><p style="font-size:20px; font-weight:900; color:var(--txt)" id="d-selesai">0</p><p style="font-size:10px; font-weight:700; color:var(--muted)">Selesai</p></div>
+                </div>
+            </div>
+
+            <!-- ALERT & DAILY TREND -->
+            <div style="display:grid; grid-template-columns:1fr 1.5fr; gap:18px; margin-bottom:28px">
+                <div class="crd crd-nh" style="padding:16px; border-left:4px solid var(--acc); display:flex; align-items:center; gap:12px">
+                    <i class="fa-solid fa-triangle-exclamation" style="font-size:18px; color:var(--acc)"></i>
+                    <div>
+                        <p style="font-size:11px; font-weight:700; color:var(--muted)">Jenis Paling Sering</p>
+                        <p style="font-size:16px; font-weight:900; color:var(--txt)" id="d-most">-</p>
+                    </div>
+                </div>
+                <div class="crd crd-nh" style="padding:16px; display:flex; align-items:center; gap:12px">
+                    <div class="sic" style="background:#EDE9FE; color:#7C3AED"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                    <div>
+                        <p style="font-size:11px; font-weight:700; color:var(--muted)">Laporan 7 Hari Terakhir</p>
+                        <p style="font-size:16px; font-weight:900; color:var(--txt)" id="d-week">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHARTS ROW -->
+            <div class="dash-charts-grid" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; margin-bottom:28px">
+                <div class="crd crd-nh" style="padding:18px">
+                    <h3 style="font-weight:700; font-size:14px; margin-bottom:12px; color:var(--txt)">Distribusi Jenis</h3>
+                    <div style="max-height:220px; position:relative"><canvas id="pieC"></canvas></div>
+                </div>
+                <div class="crd crd-nh" style="padding:18px">
+                    <h3 style="font-weight:700; font-size:14px; margin-bottom:12px; color:var(--txt)">Per Kategori</h3>
+                    <div style="max-height:220px; position:relative"><canvas id="barC"></canvas></div>
+                </div>
+                <div class="crd crd-nh" style="padding:18px">
+                    <h3 style="font-weight:700; font-size:14px; margin-bottom:12px; color:var(--txt)">Tren Harian (7 Hari)</h3>
+                    <div style="max-height:220px; position:relative"><canvas id="lineC"></canvas></div>
+                </div>
+            </div>
+
+            <!-- AKTIVITAS TERBARU -->
+            <div class="crd crd-nh" style="padding:18px; margin-bottom:28px">
+                <h3 style="font-weight:700; font-size:15px; margin-bottom:16px; color:var(--txt)"><i class="fa-solid fa-clock-rotate-left" style="margin-right:8px; color:var(--pri)"></i>Aktivitas Terbaru</h3>
+                <div id="activityList"></div>
+            </div>
+
+        </section>
+
+        <!-- EDUCATION -->
+        <section id="pg-education" class="page" style="max-width:1060px; margin:0 auto; padding:0 16px">
+            <div style="text-align:center; margin-bottom:28px">
+                <h2 style="font-weight:900; font-size:1.9rem; margin-bottom:10px; color:var(--txt)">Edukasi Anti-Bullying</h2>
+                <p style="color:var(--muted); font-size:14.5px">Pelajari tentang bullying dan cara mengatasinya. Klik artikel untuk membaca selengkapnya.</p>
+            </div>
+            <div id="eduGrid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px"></div>
+        </section>
+
+        <!-- QUIZ -->
+        <section id="pg-quiz" class="page" style="max-width:600px; margin:0 auto; padding:0 16px">
+            <div style="text-align:center; margin-bottom:28px">
+                <h2 style="font-weight:900; font-size:1.9rem; margin-bottom:10px; color:var(--txt)">Quiz Anti-Bullying</h2>
+                <p style="color:var(--muted); font-size:14.5px">Uji pemahamanmu tentang bullying dan cara pencegahannya.</p>
+            </div>
+            <div class="crd crd-nh" style="padding:22px 26px" id="quizBox"></div>
+        </section>
+
+        <!-- HISTORY -->
+        <section id="pg-history" class="page" style="max-width:760px; margin:0 auto; padding:0 16px">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; margin-bottom:20px">
+                <div>
+                    <h2 style="font-weight:900; font-size:1.9rem; margin-bottom:4px; color:var(--txt)">Riwayat Laporan</h2>
+                    <p style="color:var(--muted); font-size:14px">Semua laporan yang sudah dikirim (Khusus Admin/Guru).</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap">
+                    <button class="bp" id="exportBtn" style="padding:7px 14px; font-size:12.5px; display:none" onclick="exportPDF()"><i class="fa-solid fa-file-pdf"></i> Export</button>
+                    <button class="bo" id="logoutBtn" style="padding:7px 14px; font-size:12.5px; display:none" onclick="adminLogout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+                </div>
+            </div>
+            
+            <!-- LOGIN ADMIN -->
+            <div id="adminLogin" class="crd crd-nh" style="padding:40px 26px; text-align:center; margin-bottom: 20px;">
+                <i class="fa-solid fa-lock login-lock"></i>
+                <h3 style="font-weight:800; font-size:1.4rem; margin-bottom:8px; color:var(--txt)">Akses Terbatas</h3>
+                <p style="font-size:14px; margin-bottom:24px; color:var(--muted); max-width: 350px; margin-left: auto; margin-right: auto;">
+                    Hanya Guru atau Admin yang dapat melihat riwayat laporan. Masukkan PIN untuk melanjutkan.
+                </p>
+                <form onsubmit="adminLoginAction(event)" style="max-width: 300px; margin: 0 auto;">
+                    <input type="password" id="adminPin" class="fi" placeholder="Masukkan PIN Admin" required style="text-align:center; font-size:18px; letter-spacing:8px; margin-bottom:16px;">
+                    <button type="submit" class="bp" style="width:100%; justify-content:center;">
+                        <i class="fa-solid fa-lock-open"></i> Masuk
+                    </button>
+                    <p style="font-size:11px; margin-top:12px; color:var(--muted);">* PIN Default: 1234</p>
+                </form>
+            </div>
+
+            <!-- SEARCH & FILTER BAR -->
+            <div id="histControls" style="display:none;">
+                <div class="crd crd-nh" style="padding:14px 18px; margin-bottom:20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center">
+                    <div style="flex:1; min-width:200px; position:relative">
+                        <i class="fa-solid fa-search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:13px"></i>
+                        <input type="text" id="hSearch" class="fi" style="padding-left:36px" placeholder="Cari laporan (lokasi, nama, deskripsi)..." oninput="renderHist()">
+                    </div>
+                    <select id="hFilter" class="fi" style="width:auto; padding:9px 12px; font-size:12.5px" onchange="renderHist()">
+                        <option value="all">Semua Status</option>
+                        <option value="Diproses">Diproses</option>
+                        <option value="Ditindaklanjuti">Ditindaklanjuti</option>
+                        <option value="Selesai">Selesai</option>
+                    </select>
+                </div>
+                <div id="histList"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ARTICLE MODAL -->
+    <div class="modov" id="artMod">
+        <div class="modcon">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px">
+                <h3 style="font-weight:900; font-size:1.5rem; color:var(--txt)" id="modTitle"></h3>
+                <button class="ib" onclick="closeMod()" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="modBody" style="color:var(--txt);"></div>
+        </div>
+    </div>
+
+    <!-- TINDAK LANJUT MODAL -->
+    <div class="modov" id="tindakMod">
+        <div class="modcon" style="max-width:500px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px">
+                <h3 style="font-weight:900; font-size:1.3rem; color:var(--txt)">
+                    <i class="fa-solid fa-clipboard-check" style="color:var(--pri); margin-right:8px;"></i>Form Tindak Lanjut
+                </h3>
+                <button class="ib" onclick="closeTindakMod()" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p style="font-size:13.5px; color:var(--muted); margin-bottom:16px;">
+                Jelaskan tindak lanjut apa yang akan/d sudah dilakukan untuk laporan ini.
+            </p>
+            <input type="hidden" id="tindakId">
+            <div style="margin-bottom:18px">
+                <label class="fl">Deskripsi Tindak Lanjut <span style="color:var(--acc)">*</span></label>
+                <textarea id="tindakDesc" class="fi" rows="4" placeholder="Contoh: Telah dipanggil orang tua korban dan pelaku, lalu diberikan surat peringatan..." required></textarea>
+            </div>
+            <div style="display:flex; gap:12px; justify-content: flex-end;">
+                <button class="bo" onclick="closeTindakMod()" style="padding:9px 18px; font-size:13.5px;">Batal</button>
+                <button class="bp" onclick="submitTindakLanjut()" style="padding:9px 18px; font-size:13.5px;">
+                    <i class="fa-solid fa-check"></i> Simpan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    var articles=[
+        {
+            icon:'fa-solid fa-circle-question',
+            bg:'#DBEAFE',
+            clr:'#1E40AF',
+            title:'Pengertian Bullying',
+            summary:'Apa itu bullying? Kenali definisi dan ciri-ciri perilaku bullying yang sering terjadi di lingkungan sekolah.',
+            slides: [
+                { 
+                    subtitle: 'Apa itu Bullying?', 
+                    illust: '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#EBF5FF"/><circle cx="100" cy="90" r="50" fill="#3A72E8" opacity="0.15"/><path d="M75 75 L125 75 L125 125 L75 125 Z" fill="#3A72E8" opacity="0.8"/><path d="M85 65 L115 65 L120 75 L80 75 Z" fill="#FF6B4A"/><circle cx="92" cy="95" r="4" fill="#fff"/><circle cx="108" cy="95" r="4" fill="#fff"/><path d="M88 112 Q100 120 112 112" stroke="#fff" stroke-width="3" fill="none"/></svg>',
+                    body: '<p><strong>Bullying</strong> adalah perilaku agresif yang dilakukan secara sengaja, berulang-ulang, dan melibatkan ketidakseimbangan kekuatan antara pelaku dan korban. Perilaku ini bertujuan untuk menyakiti, mengintimidasi, atau merendahkan seseorang.</p>' 
+                },
+                { 
+                    subtitle: 'Ciri-Ciri Utama', 
+                    illust: '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#EBF5FF"/><circle cx="70" cy="110" r="35" fill="#3A72E8" opacity="0.2"/><circle cx="130" cy="110" r="35" fill="#EF4444" opacity="0.2"/><path d="M55 95 L85 95 L85 135 L55 135 Z" fill="#3A72E8" opacity="0.7"/><circle cx="70" cy="85" r="12" fill="#3A72E8" opacity="0.7"/><path d="M115 95 L145 95 L145 135 L115 135 Z" fill="#EF4444" opacity="0.7"/><circle cx="130" cy="85" r="12" fill="#EF4444" opacity="0.7"/><path d="M85 115 L115 100" stroke="#EF4444" stroke-width="3" stroke-dasharray="5 5"/><path d="M90 105 L110 100 L115 108 L95 113 Z" fill="#EF4444"/></svg>',
+                    body: '<ul style="list-style:disc;padding-left:20px;"><li><strong>Sengaja</strong> — Pelaku melakukan tindakan dengan kesadaran penuh untuk menyakiti.</li><li><strong>Berulang</strong> — Bukan kejadian sekali, tapi terjadi berulang-ulang.</li><li><strong>Ketidakseimbangan kekuatan</strong> — Pelaku memiliki kekuatan fisik, sosial, atau psikologis yang lebih besar.</li></ul>' 
+                },
+                { 
+                    subtitle: 'Ingat!', 
+                    illust: '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#EBF5FF"/><circle cx="100" cy="100" r="60" fill="#10B981" opacity="0.15"/><path d="M60 100 L40 100 M40 85 L40 115 L60 115 Z" fill="#3A72E8" opacity="0.6"/><path d="M140 100 L160 100 M160 85 L160 115 L140 115 Z" fill="#3A72E8" opacity="0.6"/><path d="M70 100 L90 120 L140 80" stroke="#10B981" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                    body: '<p>Bullying bisa terjadi di mana saja. Setiap anak berhak merasa aman dan dihargai. Jangan pernah diam jika melihat tindakan ini terjadi!</p>' 
+                }
+            ]
+        },
+        {
+            icon:'fa-solid fa-list-check',
+            bg:'#FEE2E2',
+            clr:'#991B1B',
+            title:'Jenis-jenis Bullying',
+            summary:'Bullying memiliki berbagai bentuk. Kenali empat jenis utama bullying agar bisa mengenalinya lebih cepat.',
+            slides: [
+                { 
+                    subtitle: '1. Bullying Verbal', 
+                    illust: '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#FFF0F0"/><circle cx="65" cy="120" r="25" fill="#3A72E8" opacity="0.3"/><circle cx="65" cy="95" r="12" fill="#3A72E8" opacity="0.5"/><path d="M53 120 L77 120 L77 145 L53 145 Z" fill="#3A72E8" opacity="0.5"/><circle cx="135" cy="120" r="25" fill="#EF4444" opacity="0.3"/><circle cx="135" cy="95" r="12" fill="#EF4444" opacity="0.5"/><path d="M123 120 L147 120 L147 145 L123 145 Z" fill="#EF4444" opacity="0.5"/><path d="M90 85 Q100 75 110 85 L115 95 L105 100 L100 90 L95 100 L85 95 Z" fill="#EF4444"/><path d="M85 80 L75 60 M95 78 L90 55 M105 78 L110 55 M115 80 L125 60" stroke="#EF4444" stroke-width="2" stroke-linecap="round"/></svg>',
+                    body: '<ul style="list-style:disc;padding-left:20px;"><li>Mengejek, menghina, atau memanggil dengan julukan yang menyakitkan</li><li>Mengancam atau menakut-nakuti korban</li></ul>' 
+                },
+                { 
+                    subtitle: '2. Bullying Fisik', 
+                    illust: '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#FFF0F0"/><circle cx="130" cy="110" r="25" fill="#EF4444" opacity="0.3"/><circle cx="130" cy="85" r="12" fill="#EF4444" opacity="0.5"/><path d="M118 110 L142 110 L142 135 L118 135 Z" fill="#EF4444" opacity="0.5"/><circle cx="70" cy="130" r="25" fill="#3A72E8" opacity="0.3"/><circle cx="70" cy="105" r="12" fill="#3A72E8" opacity="0.5"/><path d="M58 130 L82 130 L82 155 L58 155 Z" fill="#3A72E8" opacity="0.5"/><path d="M105 95 L80 105" stroke="#EF4444" stroke-width="5" stroke-linecap="round"/><path d="M75 108 L65 100 M75 108 L70 120 M75 108 L85 115" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/></svg>',
+                    body: '<ul style="list-style:disc;padding-left:20px;"><li>Memukul, menendang, mendorong, atau melukai</li><li>Mencuri atau merusak barang milik korban</li></ul>' 
+                },
+                { 
+                    subtitle: '3. Cyber Bullying', 
+                    illust: '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#FFF0F0"/><rect x="60" y="50" width="80" height="60" rx="5" fill="#7C3AED" opacity="0.7"/><rect x="85" y="110" width="30" height="5" fill="#7C3AED" opacity="0.7"/><rect x="75" y="115" width="50" height="5" rx="2" fill="#7C3AED" opacity="0.7"/><rect x="70" y="65" width="60" height="30" fill="#fff"/><text x="100" y="82" font-family="sans-serif" font-size="10" fill="#EF4444" text-anchor="middle">BULLY</text><path d="M50 140 L70 130 L60 145 L80 135 L70 150 L90 140" stroke="#EF4444" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="150" cy="145" r="5" fill="#EF4444"/><path d="M145 140 L150 145 L155 140" stroke="#EF4444" stroke-width="1.5" fill="none"/></svg>',
+                    body: '<ul style="list-style:disc;padding-left:20px;"><li>Mengirim pesan ancaman melalui media sosial</li><li>Menyebar foto atau video memalukan tanpa izin</li></ul>' 
+                },
+                { 
+                    subtitle: '4. Bullying Sosial', 
+                    illust: '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#FFF0F0"/><circle cx="50" cy="100" r="15" fill="#10B981" opacity="0.6"/><circle cx="50" cy="120" r="10" fill="#10B981" opacity="0.4"/><circle cx="85" cy="100" r="15" fill="#10B981" opacity="0.6"/><circle cx="85" cy="120" r="10" fill="#10B981" opacity="0.4"/><circle cx="120" cy="100" r="15" fill="#10B981" opacity="0.6"/><circle cx="120" cy="120" r="10" fill="#10B981" opacity="0.4"/><circle cx="165" cy="110" r="20" fill="#3A72E8" opacity="0.2"/><circle cx="165" cy="90" r="10" fill="#3A72E8" opacity="0.4"/><path d="M155 110 L175 110 L175 130 L155 130 Z" fill="#3A72E8" opacity="0.4"/><path d="M130 95 L145 85 M130 105 L145 105 M130 115 L145 125" stroke="#EF4444" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/></svg>',
+                    body: '<ul style="list-style:disc;padding-left:20px;"><li>Sengaja mengucilkan seseorang dari kelompok</li><li>Mengabaikan keberadaan seseorang secara sengaja</li></ul>' 
+                }
+            ]
+        },
+        {
+            icon:'fa-solid fa-heart-crack',
+            bg:'#FCE7F3',
+            clr:'#9D174D',
+            title:'Dampak Bullying',
+            summary:'Bullying meninggalkan luka yang dalam. Pahami dampaknya bagi korban, pelaku, dan lingkungan sekitar.',
+            slides: [
+                { 
+                    subtitle: 'Dampak bagi Korban', 
+                    illust: '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#FDF2F8"/><path d="M100 50 C 80 50 65 70 65 85 C 65 115 100 140 100 140 C 100 140 135 115 135 85 C 135 70 120 50 100 50 Z" fill="#EC4899" opacity="0.2"/><path d="M88 85 L95 85 M105 85 L112 85" stroke="#9D174D" stroke-width="3" stroke-linecap="round"/><path d="M85 105 Q100 95 115 105" stroke="#9D174D" stroke-width="3" fill="none"/><path d="M50 70 L60 50 L70 70" stroke="#EF4444" stroke-width="2" fill="none"/><path d="M130 70 L140 50 L150 70" stroke="#EF4444" stroke-width="2" fill="none"/><circle cx="55" cy="45" r="3" fill="#EF4444"/><circle cx="145" cy="45" r="3" fill="#EF4444"/></svg>',
+                    body: '<ul style="list-style:disc;padding-left:20px;"><li><strong>Psikologis:</strong> Stres, cemas, depresi, rendah diri</li><li><strong>Fisik:</strong> Luka, sakit kepala, gangguan tidur</li><li><strong>Akademis:</strong> Nilai turun, bolos sekolah</li></ul>' 
+                },
+                { 
+                    subtitle: 'Dampak bagi Pelaku', 
+                    illust: '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#FDF2F8"/><circle cx="100" cy="90" r="35" fill="#EF4444" opacity="0.15"/><circle cx="100" cy="70" r="15" fill="#EF4444" opacity="0.4"/><path d="M85 90 L115 90 L115 120 L85 120 Z" fill="#EF4444" opacity="0.4"/><path d="M60 140 L140 140" stroke="#9D174D" stroke-width="3" stroke-linecap="round"/><path d="M70 130 L70 150 M90 130 L90 150 M110 130 L110 150 M130 130 L130 150" stroke="#9D174D" stroke-width="2" stroke-linecap="round"/><circle cx="70" cy="160" r="8" fill="#EF4444" opacity="0.2"/><circle cx="90" cy="160" r="8" fill="#EF4444" opacity="0.3"/><circle cx="110" cy="160" r="8" fill="#EF4444" opacity="0.4"/><circle cx="130" cy="160" r="8" fill="#EF4444" opacity="0.5"/></svg>',
+                    body: '<ul style="list-style:disc;padding-left:20px;"><li>Risiko terlibat perilaku berisiko di masa depan</li><li>Kesulitan dalam hubungan sosial di masa dewasa</li></ul>' 
+                },
+                { 
+                    subtitle: 'Dampak bagi Bystander', 
+                    illust: '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#FDF2F8"/><circle cx="60" cy="130" r="20" fill="#3A72E8" opacity="0.2"/><circle cx="60" cy="110" r="10" fill="#3A72E8" opacity="0.3"/><path d="M50 130 L70 130 L70 150 L50 150 Z" fill="#3A72E8" opacity="0.3"/><circle cx="140" cy="130" r="20" fill="#3A72E8" opacity="0.2"/><circle cx="140" cy="110" r="10" fill="#3A72E8" opacity="0.3"/><path d="M130 130 L150 130 L150 150 L130 150 Z" fill="#3A72E8" opacity="0.3"/><circle cx="100" cy="90" r="18" fill="#F59E0B" opacity="0.2"/><circle cx="100" cy="75" r="9" fill="#F59E0B" opacity="0.4"/><path d="M93 90 L107 90 L107 105 L93 105 Z" fill="#F59E0B" opacity="0.4"/><path d="M60 100 Q80 85 100 100" stroke="#EF4444" stroke-width="2" fill="none" marker-end="url(#arrow)"/><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#EF4444" /></marker></defs></svg>',
+                    body: '<ul style="list-style:disc;padding-left:20px;"><li>Perasaan bersalah karena tidak menolong</li><li>Rasa takut menjadi korban berikutnya</li></ul>' 
+                }
+            ]
+        },
+        {
+            icon:'fa-solid fa-hand-holding-heart',
+            bg:'#D1FAE5',
+            clr:'#065F46',
+            title:'Cara Mengatasi Bullying',
+            summary:'Jika kamu atau temanmu mengalami bullying, ada langkah-langkah yang bisa kamu lakukan.',
+            slides: [
+                { 
+                    subtitle: 'Untuk Korban', 
+                    illust: '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#ECFDF5"/><circle cx="100" cy="110" r="35" fill="#3A72E8" opacity="0.15"/><circle cx="100" cy="85" r="15" fill="#3A72E8" opacity="0.5"/><path d="M85 110 L115 110 L115 140 L85 140 Z" fill="#3A72E8" opacity="0.5"/><path d="M50 95 L70 95 L70 105 L50 105 Z" fill="#10B981" opacity="0.6"/><circle cx="45" cy="100" r="5" fill="#10B981" opacity="0.8"/><path d="M130 95 L150 95 L150 105 L130 105 Z" fill="#10B981" opacity="0.6"/><circle cx="155" cy="100" r="5" fill="#10B981" opacity="0.8"/><path d="M115 95 L125 90 M115 105 L125 110" stroke="#10B981" stroke-width="2" stroke-linecap="round"/><path d="M85 95 L75 90 M85 105 L75 110" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>',
+                    body: '<ul style="list-style:disc;padding-left:20px;"><li><strong>Berani bicara</strong> — Ceritakan kepada orang yang kamu percaya.</li><li><strong>Jangan balas dengan kekerasan</strong></li><li><strong>Simpan bukti</strong></li><li><strong>Jangan menyalahkan diri sendiri</strong></li></ul>' 
+                },
+                { 
+                    subtitle: 'Untuk Bystander', 
+                    illust: '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#ECFDF5"/><circle cx="100" cy="130" r="20" fill="#3A72E8" opacity="0.2"/><circle cx="100" cy="110" r="10" fill="#3A72E8" opacity="0.3"/><path d="M90 130 L110 130 L110 150 L90 150 Z" fill="#3A72E8" opacity="0.3"/><path d="M60 90 L140 90" stroke="#10B981" stroke-width="3" stroke-linecap="round"/><path d="M100 90 L100 70 L110 80 M100 70 L90 80" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 100 L80 100 L80 110 L60 110 Z" fill="#10B981" opacity="0.5"/><circle cx="55" cy="105" r="4" fill="#10B981" opacity="0.7"/><path d="M120 100 L140 100 L140 110 L120 110 Z" fill="#10B981" opacity="0.5"/><circle cx="145" cy="105" r="4" fill="#10B981" opacity="0.7"/></svg>',
+                    body: '<ul style="list-style:disc;padding-left:20px;"><li><strong>Jangan diam</strong></li><li><strong>Laporkan</strong></li><li><strong>Dukung korban</strong></li></ul>' 
+                },
+                { 
+                    subtitle: 'Untuk Sekolah', 
+                    illust: '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#ECFDF5"/><path d="M60 140 L60 80 L100 60 L140 80 L140 140 Z" fill="#10B981" opacity="0.2"/><path d="M60 140 L140 140" stroke="#10B981" stroke-width="3"/><rect x="85" y="100" width="30" height="40" fill="#10B981" opacity="0.4"/><path d="M95 100 L95 115 M105 100 L105 115" stroke="#fff" stroke-width="2"/><path d="M50 80 L100 50 L150 80" stroke="#10B981" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="75" r="10" fill="#F59E0B" opacity="0.6"/><path d="M100 70 L100 80 M95 75 L105 75" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+                    body: '<ul style="list-style:disc;padding-left:20px;"><li>Membuat kebijakan anti-bullying yang jelas</li><li>Menyediakan jalur pelaporan yang aman</li><li>Membangun budaya sekolah yang inklusif</li></ul>' 
+                }
+            ]
+        },
+        {
+            icon:'fa-solid fa-people-group',
+            bg:'#EDE9FE',
+            clr:'#5B21B6',
+            title:'Cara Menjadi Teman yang Baik',
+            summary:'Menjadi teman yang baik adalah langkah awal mencegah bullying. Berikut caranya.',
+            slides: [
+                { 
+                    subtitle: 'Cara Menjadi Teman yang Baik', 
+                    illust: '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#F5F3FF"/><circle cx="75" cy="100" r="25" fill="#7C3AED" opacity="0.4"/><circle cx="75" cy="75" r="12" fill="#7C3AED" opacity="0.6"/><path d="M60 100 L90 100 L90 130 L60 130 Z" fill="#7C3AED" opacity="0.6"/><circle cx="125" cy="100" r="25" fill="#7C3AED" opacity="0.4"/><circle cx="125" cy="75" r="12" fill="#7C3AED" opacity="0.6"/><path d="M110 100 L140 100 L140 130 L110 130 Z" fill="#7C3AED" opacity="0.6"/><path d="M90 90 L110 90" stroke="#EC4899" stroke-width="3" stroke-linecap="round"/><path d="M100 80 L100 100" stroke="#EC4899" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="60" r="8" fill="#F59E0B" opacity="0.5"/></svg>',
+                    body: '<ul style="list-style:disc;padding-left:20px;"><li><strong>Dengarkan tanpa menghakimi</strong></li><li><strong>Hargai perbedaan</strong></li><li><strong>Berdiri untuk teman</strong></li><li><strong>Jaga perasaan orang lain</strong></li><li><strong>Ajak yang kesepian</strong></li></ul>' 
+                },
+                { 
+                    subtitle: 'Quotes Motivasi', 
+                    illust: '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#F5F3FF"/><circle cx="100" cy="100" r="60" fill="#F59E0B" opacity="0.1"/><path d="M70 80 L130 80 L130 120 L70 120 Z" fill="#7C3AED" opacity="0.15"/><path d="M85 95 L115 95 M85 105 L105 105" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"/><circle cx="100" cy="70" r="15" fill="#F59E0B" opacity="0.3"/><path d="M95 65 L105 65 M100 60 L100 70" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/><path d="M60 140 Q80 120 100 140 Q120 120 140 140" stroke="#10B981" stroke-width="2" fill="none"/></svg>',
+                    body: '<p style="font-style:italic; font-size:16px; line-height:1.6; margin-top:10px;">"Satu orang bisa membuat perbedaan, dan kita semua harus mencoba." — John F. Kennedy</p><br><p style="font-style:italic; font-size:16px; line-height:1.6;">"Kebaikan adalah bahasa yang bisa didengar oleh orang tuli dan dilihat oleh orang buta."</p>' 
+                }
+            ]
+        }
+    ];
+
+    var quizQ=[
+        {q:'Apa yang dimaksud dengan bullying?',o:['Bermain bersama teman secara berlebihan','Perilaku agresif berulang untuk menyakiti seseorang','Bercanda dengan teman tentang penampilannya','Belajar kelompok yang terlalu serius'],c:1},
+        {q:'Manakah yang termasuk bullying verbal?',o:['Memukul teman saat bertengkar','Mengejek dan menghina teman secara berulang','Mengabaikan teman yang sedang bicara','Menyebar foto teman tanpa izin'],c:1},
+        {q:'Apa dampak utama bullying bagi korban?',o:['Menjadi lebih kuat','Merasa senang','Mengalami stres, cemas, dan depresi','Mendapat banyak teman baru'],c:2},
+        {q:'Apa yang sebaiknya dilakukan jika kamu menjadi korban?',o:['Balas dendam','Diam saja','Melapor kepada guru atau orang dewasa','Pindah sekolah'],c:2},
+        {q:'Cyber bullying adalah...',o:['Bullying di dunia nyata','Bullying melalui media sosial dan internet','Bullying secara fisik','Bullying di sekolah'],c:1},
+        {q:'Apa yang bisa kamu lakukan sebagai saksi?',o:['Abaikan saja','Ikut mengejek','Membantu korban dan melaporkan','Mengambil video dan menyebarkannya'],c:2},
+        {q:'Bullying sosial ditandai dengan...',o:['Memukul korban','Mengucilkan seseorang dari kelompok','Mengirim pesan ancaman','Mencuri barang'],c:1},
+        {q:'Mengapa seseorang bisa menjadi pelaku?',o:['Karena mereka kuat','Karena mereka bahagia','Karena masalah pribadi, ingin berkuasa, atau iri hati','Karena disuruh guru'],c:2},
+        {q:'Apa yang harus dilakukan jika temanmu mengirim pesan bullying?',o:['Ikut tertawa','Tidak ikut campur','Mengingatkan teman itu salah','Block tanpa memberi tahu'],c:2},
+        {q:'Langkah terbaik mencegah bullying di sekolah adalah...',o:['Mengabaikan kekerasan kecil','Membuat kebijakan anti-bullying dan budaya inklusif','Menghukum keras','Membiarkan siswa menyelesaikan sendiri'],c:1}
+    ];
+
+    var quotes=['Keberanian bukan berarti tidak takut, tapi memilih untuk berbuat benar meski takut.','Setiap orang berhak merasa aman dan dihargai, tanpa terkecuali.','Bersama kita bisa menghentikan bullying. Satu suara bisa mengubah segalanya.','Jadilah suara bagi mereka yang tak bisa bicara. Jadilah perisai bagi yang terluka.','Kebaikan adalah bahasa yang bisa didengar oleh orang tuli dan dilihat oleh orang buta.','Bullying tidak membuatmu kuat, tapi membantu orang lain membuatmu hebat.','Perbedaan bukan alasan untuk menyakiti, tapi alasan untuk saling belajar.'];
+
+    // PERBAIKAN UTAMA: Menambahkan Tindak Lanjut di DATA AWAL SAMPEL
+    var samples=[
+        {id:'s1',name:'Anonim',type:'Verbal',location:'Koridor Sekolah',time:'2025-01-10T10:30',description:'Teman sekelas saya sering mengejek cara berbicara saya di depan orang lain. Ini terjadi hampir setiap hari selama istirahat.',evidence:null,status:'Ditindaklanjuti',tindakLanjut:'Guru BK telah memanggil pelaku dan diberi peringatan tertulis.',date:'2025-01-10'},
+        {id:'s2',name:'Siswa SMA',type:'Fisik',location:'Lapangan Olahraga',time:'2025-01-12T14:00',description:'Saya didorong dan dijatuhkan saat olahraga oleh beberapa siswa kelas atas. Ini bukan kejadian pertama kali.',evidence:null,status:'Diproses',tindakLanjut:'',date:'2025-01-12'},
+        {id:'s3',name:'Anonim',type:'Cyber',location:'Media Sosial (Instagram)',time:'2025-01-15T20:00',description:'Ada akun palsu yang menggunakan foto saya dan memposting hal-hal yang memalukan.',evidence:null,status:'Selesai',tindakLanjut:'Akun sudah dilaporkan ke pihak Instagram dan berhasil diturunkan. Orang tua korban dan pelaku telah bertemu.',date:'2025-01-15'},
+        {id:'s4',name:'Siswa Kelas 9',type:'Sosial',location:'Kelas 9B',time:'2025-01-18T08:30',description:'Saya sengaja diisolasi dari kelompok belajar. Tidak ada yang mau berkelompok dengan saya.',evidence:null,status:'Diproses',tindakLanjut:'',date:'2025-01-18'},
+        {id:'s5',name:'Anonim',type:'Verbal',location:'Kantin Sekolah',time:'2025-01-20T12:00',description:'Seorang senior sering memanggil saya dengan julukan yang merendahkan di kantin saat banyak orang melihat.',evidence:null,status:'Ditindaklanjuti',tindakLanjut:'Wali kelas telah melakukan pendekatan pada pelaku dan mengawasi korban selama istirahat.',date:'2025-01-20'},
+        {id:'s6',name:'Anonim',type:'Cyber',location:'Grup WhatsApp Kelas',time:'2025-01-22T21:15',description:'Beberapa teman sekelas membuat grup WhatsApp khusus untuk membicarakan saya.',evidence:null,status:'Selesai',tindakLanjut:'Grup telah dibubarkan, dan seluruh anggota diminta meminta maaf langsung kepada korban.',date:'2025-01-22'}
+    ];
+
+    var reports=[],curPage='home',isAnon=true,qIdx=0,qAns=[],qDone=false,isAdmin=false;
+    var pieCh=null,barCh=null,lineCh=null,uFile=null,uFName='',currentArtIdx=0,currentSlideIdx=0;
+
+    // PERBAIKAN UTAMA: Sistem Versi memaksa update data lama di localStorage browser
+    var APP_DATA_VERSION = 2; 
+
+    try {
+        loadRpt();
+        loadDM();
+        updHome();
+        setQuote();
+        chkNotif();
+    } catch(e) {
+        console.error('Init:', e);
+    }
+
+    function escapeHtml(text) {
+        var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+        return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+    }
+
+    function go(p) {
+        var secs = document.querySelectorAll('.page');
+        var nls = document.querySelectorAll('.nl,.mnl');
+        var currentActive = document.querySelector('.page.on.show');
+        
+        for (var i = 0; i < nls.length; i++) { 
+            nls[i].classList.toggle('act', nls[i].getAttribute('data-p') === p); 
+        }
+        
+        curPage = p;
+
+        if (currentActive) {
+            currentActive.classList.remove('show');
+        }
+
+        setTimeout(function() {
+            for (var i = 0; i < secs.length; i++) { 
+                secs[i].classList.remove('on'); 
+            }
+            
+            var t = document.getElementById('pg-' + p);
+            if (t) { 
+                t.classList.add('on'); 
+                t.offsetHeight; 
+                t.classList.add('show'); 
+            }
+
+            if (p === 'dashboard') renderDash();
+            if (p === 'education') renderEdu();
+            if (p === 'quiz') renderQuiz();
+            if (p === 'history') checkAdminAccess();
+            if (p === 'home') updHome();
+        }, 220);
+        
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    // PERBAIKAN UTAMA: Memaksa reset data jika versi di localStorage ketinggalan
+    function loadRpt() { 
+        var s = null; 
+        var currentVersion = 0;
+        try { 
+            currentVersion = parseInt(localStorage.getItem('ss_ver') || '0'); 
+        } catch(e) {}
+
+        if (currentVersion < APP_DATA_VERSION) {
+            reports = samples.slice(); 
+            saveRpt();
+            try { localStorage.setItem('ss_ver', APP_DATA_VERSION.toString()); } catch(e) {}
+        } else {
+            try { s = localStorage.getItem('ss_rpt'); } catch(e) {} 
+            if (s) { 
+                reports = JSON.parse(s); 
+            } else { 
+                reports = samples.slice(); 
+                saveRpt(); 
+            }
+        }
+    }
+
+    function saveRpt() { try { localStorage.setItem('ss_rpt', JSON.stringify(reports)); } catch(e) {} }
+    function loadDM() { var s = null; try { s = localStorage.getItem('ss_dm'); } catch(e) {} if (s === 'true') { document.documentElement.classList.add('dark'); updDMI(true); } }
+    function toggleDM() { var d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('ss_dm', d); } catch(e) {} updDMI(d); if (curPage === 'dashboard') renderDash(); }
+    function updDMI(d) { var b = document.getElementById('dmBtn'); if (b) b.innerHTML = d ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>'; }
+    function toggleMob() { document.getElementById('mmenu').classList.toggle('open'); document.getElementById('movl').classList.toggle('open'); }
+
+    function toast(msg, type) {
+        type = type || 'inf'; var c = document.getElementById('toasts'); var t = document.createElement('div');
+        var ic = {suc:'fa-circle-check', err:'fa-circle-xmark', inf:'fa-circle-info', mot:'fa-star'};
+        var cls = {suc:'t-suc', err:'t-err', inf:'t-inf', mot:'t-mot'};
+        t.className = 'toast ' + (cls[type] || 't-inf'); t.innerHTML = '<i class="fa-solid ' + (ic[type] || ic.inf) + '"></i><span>' + msg + '</span>'; c.appendChild(t);
+        setTimeout(function() { t.classList.add('out'); setTimeout(function() { t.remove(); }, 300); }, 3500);
+    }
+
+    function chkNotif() {
+        var cnt = reports.filter(function(r) { return r.status === 'Diproses'; }).length;
+        var nb = document.getElementById('navBadge'), mb = document.getElementById('mobBadge');
+        if (nb) { nb.textContent = cnt; nb.style.display = cnt > 0 ? 'flex' : 'none'; }
+        if (mb) { mb.textContent = cnt; mb.style.display = cnt > 0 ? 'flex' : 'none'; }
+    }
+
+    function setQuote() { var el = document.getElementById('quoteTx'); if (el) el.textContent = quotes[Math.floor(Math.random() * quotes.length)]; }
+    function updHome() {
+        aCnt('h-total', reports.length); aCnt('h-verbal', reports.filter(function(r) { return r.type === 'Verbal'; }).length);
+        aCnt('h-cyber', reports.filter(function(r) { return r.type === 'Cyber'; }).length);
+        aCnt('h-resolved', reports.filter(function(r) { return r.status === 'Selesai' || r.status === 'Ditindaklanjuti'; }).length);
+    }
+    function aCnt(id, target) { var el = document.getElementById(id); if (!el) return; var cur = 0, dur = 700, step = Math.max(target / (dur / 16), 1); var tm = setInterval(function() { cur += step; if (cur >= target) { cur = target; clearInterval(tm); } el.textContent = Math.floor(cur); }, 16); }
+
+    function toggleAnon() { isAnon = !isAnon; var tgl = document.getElementById('anonTgl'), nf = document.getElementById('namaF'); tgl.classList.toggle('on', isAnon); tgl.setAttribute('aria-checked', isAnon); nf.style.display = isAnon ? 'none' : 'block'; if (isAnon) document.getElementById('rName').value = ''; }
+    function handleFile(inp) { var f = inp.files[0]; if (!f) return; if (f.size > 512000) { toast('Ukuran file terlalu besar (maks 500KB)', 'err'); inp.value = ''; return; } uFName = f.name; var r = new FileReader(); r.onload = function(e) { uFile = e.target.result; document.getElementById('fPrev').style.display = 'block'; document.getElementById('fName').textContent = f.name; }; r.readAsDataURL(f); }
+    function rmFile() { uFile = null; uFName = ''; document.getElementById('rFile').value = ''; document.getElementById('fPrev').style.display = 'none'; }
+
+    function submitRpt(e) {
+        e.preventDefault();
+        var rpt = { id: 'r' + Date.now(), name: isAnon ? 'Anonim' : (document.getElementById('rName').value.trim() || 'Anonim'), type: document.getElementById('rType').value, location: document.getElementById('rLoc').value.trim(), time: document.getElementById('rTime').value, description: document.getElementById('rDesc').value.trim(), evidence: uFile, evidenceName: uFName, status: 'Diproses', tindakLanjut: '', date: new Date().toISOString().split('T')[0] };
+        reports.unshift(rpt); saveRpt(); chkNotif(); document.getElementById('rptForm').reset(); rmFile();
+        toast('Laporan berhasil dikirim! Terima kasih atas keberanianmu.', 'suc');
+        setTimeout(function() { toast(quotes[Math.floor(Math.random() * quotes.length)], 'mot'); }, 1800);
+        setTimeout(function() { go('home'); }, 3200);
+    }
+
+    function renderDash() {
+        var cnt = {Verbal:0, Fisik:0, Cyber:0, Sosial:0}; 
+        reports.forEach(function(r) { if (cnt.hasOwnProperty(r.type)) cnt[r.type]++; });
+        var el = function(id) { return document.getElementById(id); };
+        
+        if (el('d-total')) el('d-total').textContent = reports.length; 
+        if (el('d-fisik')) el('d-fisik').textContent = cnt.Fisik;
+        if (el('d-verbal')) el('d-verbal').textContent = cnt.Verbal; 
+        if (el('d-selesai')) el('d-selesai').textContent = reports.filter(function(r) { return r.status === 'Selesai'; }).length;
+        
+        var mc = null, mx = 0; 
+        for (var k in cnt) { if (cnt[k] > mx) { mx = cnt[k]; mc = k; } }
+        if (el('d-most')) el('d-most').textContent = mc && mx > 0 ? mc : 'Belum ada data';
+
+        var today = new Date(); today.setHours(0,0,0,0);
+        var weekCnt = reports.filter(function(r) {
+            var d = new Date(r.date); d.setHours(0,0,0,0);
+            var diff = (today - d) / (1000 * 60 * 60 * 24);
+            return diff < 7;
+        }).length;
+        if(el('d-week')) el('d-week').textContent = weekCnt + ' laporan';
+
+        if (pieCh) { pieCh.destroy(); pieCh = null; } 
+        if (barCh) { barCh.destroy(); barCh = null; }
+        if (lineCh) { lineCh.destroy(); lineCh = null; }
+
+        var dk = document.documentElement.classList.contains('dark'), tc = dk ? '#E1EDFF' : '#152850', gc = dk ? '#2A3A50' : '#D0DEEF';
+        
+        if (typeof Chart !== 'undefined') {
+            var pc = el('pieC'); 
+            if (pc) { pieCh = new Chart(pc, { type: 'doughnut', data: { labels: ['Verbal', 'Fisik', 'Cyber', 'Sosial'], datasets: [{ data: [cnt.Verbal, cnt.Fisik, cnt.Cyber, cnt.Sosial], backgroundColor: ['#3A72E8', '#FF6B4A', '#7C3AED', '#10B981'], borderWidth: 3, borderColor: dk ? '#1A2332' : '#FFFFFF' }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom', labels: { color: tc, font: { family: 'Nunito', weight: '600', size: 11 }, padding: 12 } } } } }); }
+            
+            var bc = el('barC'); 
+            if (bc) { barCh = new Chart(bc, { type: 'bar', data: { labels: ['Verbal', 'Fisik', 'Cyber', 'Sosial'], datasets: [{ label: 'Jumlah', data: [cnt.Verbal, cnt.Fisik, cnt.Cyber, cnt.Sosial], backgroundColor: ['#3A72E8', '#FF6B4A', '#7C3AED', '#10B981'], borderRadius: 6, borderSkipped: false }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { color: tc, font: { family: 'Nunito', weight: '600', size: 10 }, stepSize: 1 }, grid: { color: gc } }, x: { ticks: { color: tc, font: { family: 'Nunito', weight: '700', size: 10 } }, grid: { display: false } } } } }); }
+
+            var lc = el('lineC');
+            if(lc) {
+                var labelsLine = [];
+                var dataLine = [];
+                for(var i=6; i>=0; i--) {
+                    var d = new Date(today); d.setDate(d.getDate() - i);
+                    var dateStr = d.toISOString().split('T')[0];
+                    labelsLine.push(d.toLocaleDateString('id-ID', {weekday:'short'}));
+                    dataLine.push(reports.filter(function(r){return r.date === dateStr}).length);
+                }
+                lineCh = new Chart(lc, { type: 'line', data: { labels: labelsLine, datasets: [{ label: 'Laporan', data: dataLine, borderColor: '#3A72E8', backgroundColor: 'rgba(58,114,232,0.1)', fill: true, tension: 0.4, pointBackgroundColor: '#3A72E8', pointRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { color: tc, font: { family: 'Nunito', size: 10 }, stepSize: 1 }, grid: { color: gc } }, x: { ticks: { color: tc, font: { family: 'Nunito', size: 10 } }, grid: { display: false } } } } });
+            }
+        }
+
+        var actList = el('activityList');
+        if(actList) {
+            var actHtml = '';
+            var acts = reports.slice(0, 5);
+            if(acts.length === 0) {
+                actHtml = '<p style="font-size:13px; color:var(--muted); text-align:center; padding:20px 0;">Belum ada aktivitas</p>';
+            } else {
+                for(var i=0; i<acts.length; i++) {
+                    var a = acts[i];
+                    var dotColor = a.status === 'Selesai' ? '#10B981' : (a.status === 'Ditindaklanjuti' ? '#3A72E8' : '#F59E0B');
+                    actHtml += '<div class="activity-item">' +
+                               '<div class="activity-dot" style="background:'+dotColor+'"></div>' +
+                               '<div style="flex:1; min-width:0;">' +
+                               '<p style="font-weight:700; font-size:13px; color:var(--txt); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Laporan '+a.type+' di '+a.location+'</p>' +
+                               '<p style="font-size:11px; color:var(--muted);">'+timeAgo(a.date)+'</p>' +
+                               '</div>' +
+                               '<span class="bdg bdg-'+(a.status==='Ditindaklanjuti'?'ditindak':a.status.toLowerCase())+'">'+a.status+'</span>' +
+                               '</div>';
+                }
+            }
+            actList.innerHTML = actHtml;
+        }
+    }
+
+    function timeAgo(dateStr) {
+        var now = new Date();
+        var date = new Date(dateStr);
+        var diffMs = now - date;
+        var diffMins = Math.floor(diffMs / 60000);
+        if (diffMins < 1) return "Baru saja";
+        if (diffMins < 60) return diffMins + " menit lalu";
+        var diffHours = Math.floor(diffMins / 60);
+        if (diffHours < 24) return diffHours + " jam lalu";
+        var diffDays = Math.floor(diffHours / 24);
+        if (diffDays < 7) return diffDays + " hari lalu";
+        return fmtDate(dateStr);
+    }
+
+    function shareDash() { 
+        var cnt = {Verbal:0, Fisik:0, Cyber:0, Sosial:0}; 
+        reports.forEach(function(r) { if (cnt.hasOwnProperty(r.type)) cnt[r.type]++; }); 
+        var txt = "🛡️ Statistik SafeSpace\nTotal Laporan: " + reports.length + "\nVerbal: " + cnt.Verbal + "\nFisik: " + cnt.Fisik + "\nCyber: " + cnt.Cyber + "\nSosial: " + cnt.Sosial + "\n\nDilaporkan melalui SafeSpace"; 
+        if (navigator.clipboard) { 
+            navigator.clipboard.writeText(txt).then(function() { 
+                toast('Statistik berhasil disalin ke clipboard!', 'suc'); 
+            }).catch(function() { 
+                toast('Gagal menyalin statistik', 'err'); 
+            }); 
+        } else { 
+            toast('Browser tidak mendukung salin otomatis', 'err'); 
+        } 
+    }
+
+    function renderEdu() {
+        var g = document.getElementById('eduGrid'); if (!g) return; var h = '';
+        for (var i = 0; i < articles.length; i++) {
+            var a = articles[i];
+            h += '<div class="crd" style="padding:22px; cursor:pointer" onclick="openArt(' + i + ')">' +
+                 '<div class="sic" style="margin-bottom:14px; background:' + a.bg + '; color:' + a.clr + '"><i class="' + a.icon + '"></i></div>' +
+                 '<h3 style="font-weight:700; font-size:16px; margin-bottom:6px; color:var(--txt)">' + a.title + '</h3>' +
+                 '<p style="font-size:13px; margin-bottom:14px; color:var(--muted)">' + a.summary + '</p>' +
+                 '<span style="font-size:13.5px; font-weight:700; color:var(--pri)">Baca selengkapnya <i class="fa-solid fa-arrow-right" style="font-size:11px"></i></span>' +
+                 '</div>';
+        }
+        g.innerHTML = h;
+    }
+
+    function openArt(idx) { currentArtIdx = idx; currentSlideIdx = 0; var a = articles[idx]; document.getElementById('modTitle').textContent = a.title; renderArtSlides(); document.getElementById('artMod').classList.add('open'); document.body.style.overflow = 'hidden'; }
+
+    function renderArtSlides() {
+        var a = articles[currentArtIdx]; var modBody = document.getElementById('modBody');
+        var slidesHtml = ''; var dotsHtml = '';
+        for (var i = 0; i < a.slides.length; i++) {
+            var actClass = i === currentSlideIdx ? ' act' : '';
+            slidesHtml += '<div class="edu-slide' + actClass + '">' +
+                          '<h4 style="font-weight:800; font-size:1.2rem; margin-bottom:12px; color:var(--pri);">' + a.slides[i].subtitle + '</h4>' +
+                          '<div style="font-size:14.5px; line-height:1.7; color:var(--txt);">' + a.slides[i].body + '</div></div>';
+            dotsHtml += '<div class="slide-dot' + actClass + '" onclick="goToSlide(' + i + ')"></div>';
+        }
+        var navBtnStyle = "padding:8px 16px; font-size:13px; border-radius:8px; cursor:pointer; font-weight:700; font-family:'Nunito',sans-serif;";
+        var prevBtn = currentSlideIdx > 0 ? '<button style="' + navBtnStyle + ' background:var(--pri-l); color:var(--pri); border:none;" onclick="prevSlide()"><i class="fa-solid fa-arrow-left"></i> Sebelumnya</button>' : '<div></div>';
+        var nextBtn = currentSlideIdx < a.slides.length - 1 ? '<button style="' + navBtnStyle + ' background:var(--pri); color:#fff; border:none;" onclick="nextSlide()">Selanjutnya <i class="fa-solid fa-arrow-right"></i></button>' : '<button style="' + navBtnStyle + ' background:var(--acc); color:#fff; border:none;" onclick="closeMod()">Selesai <i class="fa-solid fa-check"></i></button>';
+        var currentIllust = a.slides[currentSlideIdx].illust;
+        modBody.innerHTML = '<div class="edu-detail-layout">' + '<div class="edu-detail-img">' + currentIllust + '</div>' + '<div class="edu-detail-text">' + slidesHtml + '</div></div>' + '<div class="edu-slide-nav">' + prevBtn + '<div style="display:flex; gap:6px; align-items:center;">' + dotsHtml + '</div>' + nextBtn + '</div>';
+    }
+
+    function goToSlide(idx) { currentSlideIdx = idx; renderArtSlides(); }
+    function prevSlide() { if(currentSlideIdx > 0) { currentSlideIdx--; renderArtSlides(); } }
+    function nextSlide() { var a = articles[currentArtIdx]; if(currentSlideIdx < a.slides.length - 1) { currentSlideIdx++; renderArtSlides(); } }
+    function closeMod() { document.getElementById('artMod').classList.remove('open'); document.body.style.overflow = ''; }
+    document.getElementById('artMod').addEventListener('click', function(e) { if (e.target === document.getElementById('artMod')) closeMod(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') { closeMod(); closeTindakMod(); } });
+
+    function renderQuiz() { if (qDone) { showQResult(); return; } renderQ(); }
+    function renderQ() { var box = document.getElementById('quizBox'); if (!box) return; var q = quizQ[qIdx], prog = (qIdx / quizQ.length) * 100; var opts = ''; for (var i = 0; i < q.o.length; i++) { var sel = qAns[qIdx] === i ? ' sel' : ''; opts += '<div class="qopt' + sel + '" onclick="pickAns(' + i + ')" tabindex="0">' + '<span style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; font-size:11.5px; font-weight:900; background:var(--pri-l); color:var(--pri); flex-shrink:0">' + String.fromCharCode(65 + i) + '</span>' + '<span>' + q.o[i] + '</span></div>'; } var prevD = qIdx === 0 ? 'opacity:.35; pointer-events:none;' : ''; var nextD = qAns[qIdx] === undefined ? 'opacity:.35; pointer-events:none;' : ''; var nextBtn = qIdx < quizQ.length - 1 ? '<button class="bp" style="padding:9px 18px; font-size:13.5px;' + nextD + '" onclick="nextQ()">Selanjutnya <i class="fa-solid fa-arrow-right"></i></button>' : '<button class="ba" style="padding:9px 18px; font-size:13.5px;' + nextD + '" onclick="finQ()">Lihat Hasil <i class="fa-solid fa-trophy"></i></button>'; box.innerHTML = '<div style="margin-bottom:22px"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px"><span style="font-size:12.5px; font-weight:700; color:var(--muted)">Pertanyaan ' + (qIdx + 1) + ' dari ' + quizQ.length + '</span><span style="font-size:12.5px; font-weight:700; color:var(--pri)">' + Math.round(prog) + '%</span></div><div class="pbar"><div class="pfill" style="width:' + prog + '%"></div></div></div>' + '<h3 style="font-weight:700; font-size:17px; margin-bottom:22px; color:var(--txt)">' + q.q + '</h3>' + '<div style="display:flex; flex-direction:column; gap:10px; margin-bottom:28px">' + opts + '</div>' + '<div style="display:flex; justify-content:space-between"><button class="bo" style="padding:9px 18px; font-size:13.5px;' + prevD + '" onclick="prevQ()"><i class="fa-solid fa-arrow-left"></i> Sebelumnya</button>' + nextBtn + '</div>'; }
+    function pickAns(i) { qAns[qIdx] = i; renderQ(); } function nextQ() { if (qAns[qIdx] === undefined) return; qIdx++; renderQ(); } function prevQ() { if (qIdx > 0) { qIdx--; renderQ(); } } function finQ() { if (qAns[qIdx] === undefined) return; qDone = true; showQResult(); }
+
+    function launchConfetti() { var colors = ['#3A72E8', '#FF6B4A', '#10B981', '#7C3AED', '#F59E0B', '#EC4899']; for (var i = 0; i < 80; i++) { var c = document.createElement('div'); c.className = 'confetti-piece'; c.style.left = Math.random() * 100 + 'vw'; c.style.top = '-10px'; c.style.background = colors[Math.floor(Math.random() * colors.length)]; c.style.borderRadius = Math.random() > .5 ? '50%' : '2px'; c.style.width = (Math.random() * 8 + 6) + 'px'; c.style.height = (Math.random() * 8 + 6) + 'px'; c.style.animationDuration = (Math.random() * 2 + 1.5) + 's'; c.style.animationDelay = (Math.random() * 0.5) + 's'; document.body.appendChild(c); setTimeout(function(el) { el.remove(); }.bind(null, c), 4000); } }
+    function showQResult() { var box = document.getElementById('quizBox'); if (!box) return; var cor = 0; for (var i = 0; i < quizQ.length; i++) { if (qAns[i] === quizQ[i].c) cor++; } var pct = Math.round((cor / quizQ.length) * 100); var msg, clr, ico; if (pct >= 80) { msg = 'Kamu sudah paham tentang bullying! Terus jadi pahlawan anti-bullying.'; clr = '#059669'; ico = 'fa-solid fa-trophy'; launchConfetti(); } else if (pct >= 60) { msg = 'Pemahamanmu cukup baik! Masih ada yang bisa dipelajari.'; clr = '#D97706'; ico = 'fa-solid fa-star-half-stroke'; } else { msg = 'Perlu belajar lagi tentang bullying. Yuk baca artikel edukasi.'; clr = '#EF4444'; ico = 'fa-solid fa-book-open'; } var rev = ''; for (var i = 0; i < quizQ.length; i++) { var q = quizQ[i], ok = qAns[i] === q.c; rev += '<div style="padding:14px; margin-bottom:10px; border-radius:12px; background:' + (ok ? 'rgba(16,185,129,.1)' : 'rgba(239,68,68,.1)') + '; border:1px solid ' + (ok ? 'rgba(16,185,129,.3)' : 'rgba(239,68,68,.3)') + '">' + '<div style="display:flex; align-items:start; gap:10px">' + '<i class="fa-solid ' + (ok ? 'fa-circle-check' : 'fa-circle-xmark') + '" style="margin-top:2px; color:' + (ok ? '#10B981' : '#EF4444') + '"></i>' + '<div><p style="font-weight:700; font-size:12.5px; margin-bottom:3px; color:var(--txt)">' + (i + 1) + '. ' + q.q + '</p>' + '<p style="font-size:11.5px; color:' + (ok ? '#059669' : '#EF4444') + '">' + (ok ? 'Benar!' : 'Jawabanmu: ' + (qAns[i] !== undefined ? q.o[qAns[i]] : 'Tidak dijawab') + '. Benar: ' + q.o[q.c]) + '</p></div></div></div>'; } box.innerHTML = '<div style="text-align:center; padding:28px 0"><div style="width:76px; height:76px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 22px; background:' + (pct >= 80 ? '#D1FAE5' : pct >= 60 ? '#FEF3C7' : '#FEE2E2') + '; color:' + clr + '; font-size:34px"><i class="' + ico + '"></i></div><h3 style="font-weight:900; font-size:1.6rem; margin-bottom:6px; color:var(--txt)">Skor Kamu</h3><p style="font-size:2.8rem; font-weight:900; margin-bottom:14px; color:' + clr + '">' + pct + '%</p><p style="font-size:12.5px; margin-bottom:6px; color:var(--muted)">' + cor + ' dari ' + quizQ.length + ' jawaban benar</p><p style="font-size:14.5px; font-weight:600; max-width:460px; margin:0 auto 28px; color:' + clr + '">' + msg + '</p><div style="text-align:left; margin-bottom:28px">' + rev + '</div><div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px"><button class="bp" onclick="resetQ()"><i class="fa-solid fa-rotate-right"></i> Coba Lagi</button><button class="bo" onclick="go(\'education\')"><i class="fa-solid fa-book-open"></i> Baca Edukasi</button></div></div>'; }
+    function resetQ() { qIdx = 0; qAns = []; qDone = false; renderQ(); }
+
+    function checkAdminAccess() {
+        if(isAdmin) { document.getElementById('adminLogin').style.display = 'none'; document.getElementById('histControls').style.display = 'block'; document.getElementById('logoutBtn').style.display = 'inline-flex'; document.getElementById('exportBtn').style.display = 'inline-flex'; renderHist(); } 
+        else { document.getElementById('adminLogin').style.display = 'block'; document.getElementById('histControls').style.display = 'none'; document.getElementById('logoutBtn').style.display = 'none'; document.getElementById('exportBtn').style.display = 'none'; }
+    }
+
+    function adminLoginAction(e) { e.preventDefault(); var pin = document.getElementById('adminPin').value; if(pin === '1234') { isAdmin = true; toast('Berhasil masuk sebagai Admin/Guru!', 'suc'); checkAdminAccess(); } else { toast('PIN salah! Hanya Guru/Admin yang bisa mengakses.', 'err'); document.getElementById('adminPin').value = ''; } }
+    function adminLogout() { isAdmin = false; document.getElementById('adminPin').value = ''; toast('Berhasil logout dari mode Admin.', 'inf'); checkAdminAccess(); }
+
+    function renderHist() {
+        var list = document.getElementById('histList'); if (!list) return;
+        var filt = document.getElementById('hFilter').value; var srch = (document.getElementById('hSearch').value || '').toLowerCase();
+        var fl = reports.filter(function(r) { var matchSt = filt === 'all' || r.status === filt; var matchSr = !srch || r.name.toLowerCase().indexOf(srch) > -1 || r.location.toLowerCase().indexOf(srch) > -1 || r.description.toLowerCase().indexOf(srch) > -1 || r.type.toLowerCase().indexOf(srch) > -1; return matchSt && matchSr; });
+        if (fl.length === 0) { list.innerHTML = '<div class="crd crd-nh" style="padding:44px; text-align:center"><i class="fa-solid fa-inbox" style="font-size:38px; margin-bottom:14px; color:var(--muted); display:block"></i><p style="font-weight:700; font-size:16px; color:var(--muted)">Tidak ada laporan ditemukan</p></div>'; return; }
+        var h = '';
+        for (var i = 0; i < fl.length; i++) {
+            var r = fl[i]; var bt = r.type === 'Cyber' ? 'cyber' : r.type.toLowerCase(); var bs = r.status === 'Ditindaklanjuti' ? 'ditindak' : r.status.toLowerCase();
+            var tindakLanjutHTML = '';
+            // PERBAIKAN FORMAT: Kotak tindak lanjut persis seperti Screenshot 140 (Biru Muda)
+            if(r.tindakLanjut) { 
+                tindakLanjutHTML = '<div style="margin-top:14px; padding:14px 16px; border-radius:10px; background:#E1EDFF; border-left:4px solid #3A72E8;">' +
+                                   '<p style="font-weight:800; font-size:13px; color:#3A72E8; margin-bottom:6px;">' +
+                                   '<i class="fa-solid fa-clipboard-check" style="margin-right:6px;"></i>Tindak Lanjut:</p>' +
+                                   '<p style="font-size:13.5px; color:#152850; line-height:1.6;">' + escapeHtml(r.tindakLanjut) + '</p></div>'; 
+            }
+            h += '<div class="crd crd-nh" style="margin-bottom:14px; overflow:hidden" id="rpt-' + r.id + '">' +
+                 '<div style="padding:18px; cursor:pointer" onclick="togDet(\'' + r.id + '\')">' +
+                 '<div style="display:flex; align-items:start; justify-content:space-between; gap:12px">' +
+                 '<div style="flex:1"><div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:7px">' +
+                 '<span class="bdg bdg-' + bt + '">' + r.type + '</span>' +
+                 '<span class="bdg bdg-' + bs + '">' + r.status + '</span></div>' +
+                 '<p style="font-weight:700; font-size:15px; color:var(--txt)">' + escapeHtml(r.location) + '</p>' +
+                 '<p style="font-size:13px; color:var(--txt); opacity:0.8;"><i class="fa-regular fa-calendar" style="margin-right:4px"></i>' + fmtDate(r.date) + ' <span style="margin:0 6px">|</span> <i class="fa-regular fa-user" style="margin-right:4px"></i>' + escapeHtml(r.name) + '</p></div>' +
+                 '<i class="fa-solid fa-chevron-down" style="color:var(--muted); transition:transform .3s; margin-top:4px" id="chev-' + r.id + '"></i></div></div>' +
+                 '<div style="display:none; padding:0 18px 18px" id="det-' + r.id + '">' +
+                 '<div style="border-top:1px solid var(--bdr); padding-top:14px">' +
+                 '<p style="font-weight:700; font-size:13px; margin-bottom:6px; color:var(--txt)">Deskripsi Kejadian:</p>' +
+                 '<p style="font-size:14px; margin-bottom:14px; color:var(--txt); line-height:1.6; background:var(--bg); padding:12px; border-radius:8px;">' + escapeHtml(r.description) + '</p>' +
+                 tindakLanjutHTML +
+                 (r.evidenceName ? '<p style="font-size:12.5px; margin-top:14px; color:var(--muted)"><i class="fa-solid fa-paperclip" style="margin-right:4px"></i>Bukti: ' + escapeHtml(r.evidenceName) + '</p>' : '') +
+                 '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:16px">' +
+                 '<span style="font-size:11.5px; font-weight:700; color:var(--muted)">Ubah Status:</span>' +
+                 '<select class="fi" style="width:auto; padding:5px 10px; font-size:12px" onchange="handleStatusChange(\'' + r.id + '\', this.value)">' +
+                 '<option value="Diproses"' + (r.status === 'Diproses' ? ' selected' : '') + '>Diproses</option>' +
+                 '<option value="Ditindaklanjuti"' + (r.status === 'Ditindaklanjuti' ? ' selected' : '') + '>Ditindaklanjuti</option>' +
+                 '<option value="Selesai"' + (r.status === 'Selesai' ? ' selected' : '') + '>Selesai</option></select>' +
+                 '<button style="font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:8px; color:#EF4444; background:#FEE2E2; border:none; cursor:pointer" onclick="delRpt(\'' + r.id + '\')"><i class="fa-solid fa-trash-can" style="margin-right:3px"></i>Hapus</button>' +
+                 '</div></div></div></div>';
+        }
+        list.innerHTML = h;
+    }
+
+    function togDet(id) { var d = document.getElementById('det-' + id); var c = document.getElementById('chev-' + id); if (d && c) { var h = d.style.display === 'none'; d.style.display = h ? 'block' : 'none'; c.style.transform = h ? 'rotate(180deg)' : ''; } }
+    
+    // PERBAIKAN: Modal tindak lanjut tidak akan tertutup paksa sebelum terisi
+    function handleStatusChange(id, newStatus) { 
+        if(newStatus === 'Ditindaklanjuti') { 
+            document.getElementById('tindakId').value = id; 
+            document.getElementById('tindakDesc').value = ''; 
+            document.getElementById('tindakMod').classList.add('open'); 
+            document.body.style.overflow = 'hidden';
+            // JANGAN panggil renderHist() di sini agar modal tidak hilang
+        } else { 
+            updSt(id, newStatus, ''); 
+        } 
+    }
+
+    // PERBAIKAN: Menangani jika user klik Batal, dropdown kembali ke semula
+    function closeTindakMod() { 
+        document.getElementById('tindakMod').classList.remove('open'); 
+        document.body.style.overflow = ''; 
+        
+        // Cek apakah laporan yang dimaksud statusnya belum berubah menjadi Ditindaklanjuti
+        // Jika belum, kembalikan dropdown select ke status sebelumnya
+        var id = document.getElementById('tindakId').value;
+        var report = reports.find(function(r) { return r.id === id; });
+        if (report && report.status !== 'Ditindaklanjuti') {
+            var selectEl = document.querySelector('#rpt-' + id + ' select');
+            if (selectEl) selectEl.value = report.status;
+        }
+        
+        renderHist(); // Render ulang daftar setelah modal ditutup
+    }
+
+    function submitTindakLanjut() { var id = document.getElementById('tindakId').value; var desc = document.getElementById('tindakDesc').value.trim(); if(!desc) { toast('Deskripsi tindak lanjut wajib diisi!', 'err'); return; } updSt(id, 'Ditindaklanjuti', desc); closeTindakMod(); }
+    function updSt(id, ns, tindakDesc) { for (var i = 0; i < reports.length; i++) { if (reports[i].id === id) { reports[i].status = ns; if(tindakDesc) reports[i].tindakLanjut = tindakDesc; break; } } saveRpt(); chkNotif(); toast('Status laporan berhasil diperbarui.', 'suc'); renderHist(); }
+    function delRpt(id) { reports = reports.filter(function(r) { return r.id !== id; }); saveRpt(); chkNotif(); toast('Laporan berhasil dihapus.', 'inf'); renderHist(); }
+    function fmtDate(ds) { var parts = ds.split('-'); if (parts.length === 3) { var date = new Date(parts[0], parts[1] - 1, parts[2]); return date.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'}); } return ds; }
+
+    function exportPDF() {
+        if (typeof window.jspdf === 'undefined') { toast('Library PDF belum dimuat. Coba lagi nanti.', 'err'); return; }
+        var jsPDF = window.jspdf.jsPDF; var doc = new jsPDF();
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.text('SafeSpace - Riwayat Laporan', 14, 22);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text('Diekspor pada: ' + new Date().toLocaleString('id-ID'), 14, 30); doc.text('Total Laporan: ' + reports.length, 14, 36);
+        var y = 46;
+        for (var i = 0; i < reports.length; i++) {
+            var r = reports[i]; if (y > 260) { doc.addPage(); y = 20; }
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text((i + 1) + '. ' + r.type + ' - ' + r.location, 14, y); y += 6;
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text('Pelapor: ' + r.name + '  |  Status: ' + r.status + '  |  Tanggal: ' + r.date, 14, y); y += 5;
+            var desc = r.description.length > 100 ? r.description.substring(0, 100) + '...' : r.description; doc.text('Deskripsi: ' + desc, 14, y); y += 5;
+            if(r.tindakLanjut) { var tl = r.tindakLanjut.length > 100 ? r.tindakLanjut.substring(0, 100) + '...' : r.tindakLanjut; doc.setTextColor(58, 114, 232); doc.text('Tindak Lanjut: ' + tl, 14, y); doc.setTextColor(0, 0, 0); y += 5; }
+            y += 8;
+        }
+        doc.save('SafeSpace_Laporan.pdf'); toast('Laporan berhasil diekspor ke PDF!', 'suc');
+    }
+
+    document.addEventListener('keydown', function(e) { if (e.target.id === 'anonTgl' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleAnon(); } });
+    </script>
+</body>
+</html>
